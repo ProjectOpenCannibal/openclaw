@@ -17,6 +17,7 @@ import { abortEmbeddedPiRun } from "./pi-embedded.js";
 import {
   clearSubagentRunSteerRestart,
   getLatestSubagentRunForChildSession,
+  getLatestSubagentRunForWorkerId,
   getSubagentRun,
   listDescendantRunsForRequester,
   markSubagentRunForSteerRestart,
@@ -172,7 +173,9 @@ export function getNativeWorker(params: { workerId?: string; runId?: string; ses
     ? getSubagentRun(params.runId)
     : params.sessionKey
       ? getLatestSubagentRunForChildSession(params.sessionKey)
-      : undefined;
+      : params.workerId
+        ? getLatestSubagentRunForWorkerId(params.workerId)
+        : undefined;
   if (run) {
     if (params.workerId && run.workerId !== params.workerId) {
       return null;
@@ -223,12 +226,19 @@ export async function getNativeWorkerResult(params: {
   };
 }
 
-export function cancelNativeWorker(params: { runId?: string; sessionKey?: string; reason?: string }) {
+export function cancelNativeWorker(params: {
+  workerId?: string;
+  runId?: string;
+  sessionKey?: string;
+  reason?: string;
+}) {
   const targetRun = params.runId
     ? getSubagentRun(params.runId)
     : params.sessionKey
       ? getLatestSubagentRunForChildSession(params.sessionKey)
-      : undefined;
+      : params.workerId
+        ? getLatestSubagentRunForWorkerId(params.workerId)
+        : undefined;
   const sessionKey = params.sessionKey ?? targetRun?.childSessionKey;
   const sessionEntry = sessionKey ? readSessionEntry(sessionKey) : undefined;
   const sessionId = sessionEntry?.sessionId?.trim() || undefined;
@@ -245,12 +255,19 @@ export function cancelNativeWorker(params: { runId?: string; sessionKey?: string
   return { killed, descendantsKilled };
 }
 
-export async function steerNativeWorker(params: { runId?: string; sessionKey?: string; message: string }) {
+export async function steerNativeWorker(params: {
+  workerId?: string;
+  runId?: string;
+  sessionKey?: string;
+  message: string;
+}) {
   const targetRun = params.runId
     ? getSubagentRun(params.runId)
     : params.sessionKey
       ? getLatestSubagentRunForChildSession(params.sessionKey)
-      : undefined;
+      : params.workerId
+        ? getLatestSubagentRunForWorkerId(params.workerId)
+        : undefined;
   if (!targetRun) {
     throw new Error("worker not found");
   }

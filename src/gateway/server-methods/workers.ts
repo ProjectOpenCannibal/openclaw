@@ -108,7 +108,12 @@ export const workersHandlers: GatewayRequestHandlers = {
       respond(false, undefined, invalid(selector.error));
       return;
     }
-    const outcome = cancelNativeWorker({ runId: selector.runId, sessionKey: selector.sessionKey, reason: readString(params.reason) });
+    const outcome = cancelNativeWorker({
+      workerId: selector.workerId,
+      runId: selector.runId,
+      sessionKey: selector.sessionKey,
+      reason: readString(params.reason),
+    });
     respond(true, outcome);
   },
   "workers.steer": async ({ params, respond }) => {
@@ -123,7 +128,12 @@ export const workersHandlers: GatewayRequestHandlers = {
       return;
     }
     try {
-      const outcome = await steerNativeWorker({ runId: selector.runId, sessionKey: selector.sessionKey, message });
+      const outcome = await steerNativeWorker({
+        workerId: selector.workerId,
+        runId: selector.runId,
+        sessionKey: selector.sessionKey,
+        message,
+      });
       respond(true, outcome);
     } catch (error) {
       respond(false, undefined, errorShape(ErrorCodes.UNAVAILABLE, error instanceof Error ? error.message : String(error)));

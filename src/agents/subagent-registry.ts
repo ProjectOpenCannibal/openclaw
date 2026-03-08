@@ -1413,6 +1413,23 @@ export function getLatestSubagentRunForChildSession(
   return findLatestRunForChildSessionFromRuns(getSubagentRunsSnapshotForRead(subagentRuns), childSessionKey);
 }
 
+export function getLatestSubagentRunForWorkerId(workerId: string): SubagentRunRecord | undefined {
+  const key = workerId.trim();
+  if (!key) {
+    return undefined;
+  }
+  let latest: SubagentRunRecord | undefined;
+  for (const run of getSubagentRunsSnapshotForRead(subagentRuns).values()) {
+    if (run.workerId !== key) {
+      continue;
+    }
+    if (!latest || run.createdAt >= latest.createdAt) {
+      latest = run;
+    }
+  }
+  return latest;
+}
+
 export function listSubagentRunsForRequester(
   requesterSessionKey: string,
   options?: { requesterRunId?: string },

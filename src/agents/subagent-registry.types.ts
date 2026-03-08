@@ -5,6 +5,7 @@ import type { SpawnSubagentMode } from "./subagent-spawn.js";
 
 export type SubagentRunRecord = {
   runId: string;
+  workerId?: string;
   childSessionKey: string;
   requesterSessionKey: string;
   requesterOrigin?: DeliveryContext;

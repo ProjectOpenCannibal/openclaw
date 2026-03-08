@@ -43,6 +43,7 @@ import {
   countActiveRunsForSessionFromRuns,
   countPendingDescendantRunsExcludingRunFromRuns,
   countPendingDescendantRunsFromRuns,
+  findLatestRunForChildSessionFromRuns,
   findRunIdsByChildSessionKeyFromRuns,
   listDescendantRunsForRequesterFromRuns,
   listRunsForRequesterFromRuns,
@@ -1135,6 +1136,7 @@ export function replaceSubagentRunAfterSteer(params: {
 
 export function registerSubagentRun(params: {
   runId: string;
+  workerId?: string;
   childSessionKey: string;
   requesterSessionKey: string;
   requesterOrigin?: DeliveryContext;
@@ -1161,6 +1163,7 @@ export function registerSubagentRun(params: {
   const requesterOrigin = normalizeDeliveryContext(params.requesterOrigin);
   subagentRuns.set(params.runId, {
     runId: params.runId,
+    workerId: params.workerId,
     childSessionKey: params.childSessionKey,
     requesterSessionKey: params.requesterSessionKey,
     requesterOrigin,
@@ -1397,6 +1400,17 @@ export function markSubagentRunTerminated(params: {
     }
   }
   return updated;
+}
+
+export function getSubagentRun(runId: string): SubagentRunRecord | undefined {
+  const key = runId.trim();
+  return key ? subagentRuns.get(key) : undefined;
+}
+
+export function getLatestSubagentRunForChildSession(
+  childSessionKey: string,
+): SubagentRunRecord | undefined {
+  return findLatestRunForChildSessionFromRuns(getSubagentRunsSnapshotForRead(subagentRuns), childSessionKey);
 }
 
 export function listSubagentRunsForRequester(

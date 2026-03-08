@@ -56,6 +56,7 @@ export function decodeStrictBase64(value: string, maxDecodedBytes: number): Buff
 
 export type SpawnSubagentParams = {
   task: string;
+  workerId?: string;
   label?: string;
   agentId?: string;
   model?: string;
@@ -789,6 +790,7 @@ export async function spawnSubagentDirect(
   try {
     registerSubagentRun({
       runId: childRunId,
+      workerId: params.workerId,
       childSessionKey,
       requesterSessionKey: requesterInternalKey,
       requesterOrigin,

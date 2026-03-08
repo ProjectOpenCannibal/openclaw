@@ -51,7 +51,7 @@ export function listRunsForRequesterFromRuns(
   });
 }
 
-function findLatestRunForChildSession(
+export function findLatestRunForChildSessionFromRuns(
   runs: Map<string, SubagentRunRecord>,
   childSessionKey: string,
 ): SubagentRunRecord | undefined {
@@ -78,7 +78,7 @@ export function resolveRequesterForChildSessionFromRuns(
   requesterSessionKey: string;
   requesterOrigin?: DeliveryContext;
 } | null {
-  const latest = findLatestRunForChildSession(runs, childSessionKey);
+  const latest = findLatestRunForChildSessionFromRuns(runs, childSessionKey);
   if (!latest) {
     return null;
   }
@@ -92,7 +92,7 @@ export function shouldIgnorePostCompletionAnnounceForSessionFromRuns(
   runs: Map<string, SubagentRunRecord>,
   childSessionKey: string,
 ): boolean {
-  const latest = findLatestRunForChildSession(runs, childSessionKey);
+  const latest = findLatestRunForChildSessionFromRuns(runs, childSessionKey);
   return Boolean(
     latest &&
     latest.spawnMode !== "session" &&

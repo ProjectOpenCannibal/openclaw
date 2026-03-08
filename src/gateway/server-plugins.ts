@@ -156,6 +156,24 @@ function createGatewaySubagentRuntime(): PluginRuntime["subagent"] {
         deleteTranscript: params.deleteTranscript ?? true,
       });
     },
+    async spawnWorker(params) {
+      return await dispatchGatewayMethod("workers.spawn", params as Record<string, unknown>);
+    },
+    async getWorker(params) {
+      return await dispatchGatewayMethod("workers.get", params as Record<string, unknown>);
+    },
+    async waitForWorker(params) {
+      return await dispatchGatewayMethod("workers.wait", params as Record<string, unknown>);
+    },
+    async cancelWorker(params) {
+      return await dispatchGatewayMethod("workers.cancel", params as Record<string, unknown>);
+    },
+    async steerWorker(params) {
+      return await dispatchGatewayMethod("workers.steer", params as Record<string, unknown>);
+    },
+    async getWorkerResult(params) {
+      return await dispatchGatewayMethod("workers.result", params as Record<string, unknown>);
+    },
   };
 }
 

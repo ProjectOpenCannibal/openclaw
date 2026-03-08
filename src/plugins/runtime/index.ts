@@ -38,6 +38,12 @@ function createUnavailableSubagentRuntime(): PluginRuntime["subagent"] {
     getSessionMessages: unavailable,
     getSession: unavailable,
     deleteSession: unavailable,
+    spawnWorker: unavailable,
+    getWorker: unavailable,
+    waitForWorker: unavailable,
+    cancelWorker: unavailable,
+    steerWorker: unavailable,
+    getWorkerResult: unavailable,
   };
 }
 

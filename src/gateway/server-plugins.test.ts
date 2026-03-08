@@ -91,6 +91,24 @@ beforeEach(() => {
       case "sessions.delete":
         opts.respond(true, {});
         return;
+      case "workers.spawn":
+        opts.respond(true, { status: "accepted", workerId: "worker-1", runId: "run-worker-1", childSessionKey: "agent:main:subagent:worker-1" });
+        return;
+      case "workers.get":
+        opts.respond(true, { worker: { workerId: "worker-1" } });
+        return;
+      case "workers.wait":
+        opts.respond(true, { status: "ok", worker: { workerId: "worker-1" } });
+        return;
+      case "workers.cancel":
+        opts.respond(true, { killed: 1, descendantsKilled: 0 });
+        return;
+      case "workers.steer":
+        opts.respond(true, { workerId: "worker-1", previousRunId: "run-old", runId: "run-new", sessionKey: "agent:main:subagent:worker-1" });
+        return;
+      case "workers.result":
+        opts.respond(true, { worker: { workerId: "worker-1" }, result: "done" });
+        return;
       default:
         opts.respond(true, {});
     }
@@ -158,6 +176,27 @@ describe("loadGatewayPlugins", () => {
     const subagent = call?.runtimeOptions?.subagent;
     expect(typeof subagent?.getSessionMessages).toBe("function");
     expect(typeof subagent?.getSession).toBe("function");
+  });
+
+  test("dispatches native worker runtime methods through gateway worker endpoints", async () => {
+    const serverPlugins = await importServerPluginsModule();
+    const runtime = createSubagentRuntime(serverPlugins);
+    serverPlugins.setFallbackGatewayContext(createTestContext("workers"));
+
+    await expect(runtime.spawnWorker({ requesterSessionKey: "agent:main:main", task: "do work" })).resolves.toMatchObject({ workerId: "worker-1" });
+    await expect(runtime.getWorker({ workerId: "worker-1" })).resolves.toMatchObject({ worker: { workerId: "worker-1" } });
+    await expect(runtime.waitForWorker({ workerId: "worker-1", timeoutMs: 1_000 })).resolves.toMatchObject({ status: "ok" });
+    await expect(runtime.cancelWorker({ workerId: "worker-1" })).resolves.toMatchObject({ killed: 1 });
+    await expect(runtime.steerWorker({ workerId: "worker-1", message: "new plan" })).resolves.toMatchObject({ runId: "run-new" });
+    await expect(runtime.getWorkerResult({ workerId: "worker-1" })).resolves.toMatchObject({ result: "done" });
+
+    const methods = handleGatewayRequest.mock.calls.map((call) => call[0]?.req?.method);
+    expect(methods).toContain("workers.spawn");
+    expect(methods).toContain("workers.get");
+    expect(methods).toContain("workers.wait");
+    expect(methods).toContain("workers.cancel");
+    expect(methods).toContain("workers.steer");
+    expect(methods).toContain("workers.result");
   });
 
   test("shares fallback context across module reloads for existing runtimes", async () => {

@@ -65,6 +65,17 @@ export type AcpSessionRuntimeOptions = {
   backendExtras?: Record<string, string>;
 };
 
+export type SessionNativeWorkerMeta = {
+  workerId: string;
+  requesterSessionKey: string;
+  initialRunId: string;
+  latestRunId?: string;
+  createdAt: number;
+  label?: string;
+  mode?: "run" | "session";
+  cleanup?: "delete" | "keep";
+};
+
 export type SessionEntry = {
   /**
    * Last delivered heartbeat payload (used to suppress duplicate heartbeat notifications).
@@ -164,6 +175,7 @@ export type SessionEntry = {
   skillsSnapshot?: SessionSkillSnapshot;
   systemPromptReport?: SessionSystemPromptReport;
   acp?: SessionAcpMeta;
+  nativeWorker?: SessionNativeWorkerMeta;
 };
 
 function normalizeRuntimeField(value: string | undefined): string | undefined {

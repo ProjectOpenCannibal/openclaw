@@ -93,6 +93,12 @@ const BASE_METHODS = [
   "agent",
   "agent.identity.get",
   "agent.wait",
+  "workers.spawn",
+  "workers.get",
+  "workers.wait",
+  "workers.cancel",
+  "workers.steer",
+  "workers.result",
   "browser.request",
   // WebChat WebSocket-native chat methods
   "chat.history",
